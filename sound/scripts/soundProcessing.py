@@ -24,11 +24,10 @@ L = 1.158     # расстояние между микрофонами, м
 dL = 0.002    # погрешность расстояния, м
 dT = 0.5      # погрешность термогигрометра по температуре, °C
 
-# Записи, по которым считаем. test1 — пробная запись;
-# breath_5 и breath_10 не используем: на них нет импульса хлопка (только фон и наводка).
-airNames = ["air1", "air2", "air3", "air4", "air5"]
-breathNames = ["breath_1", "breath_2", "breath_3", "breath_4",
-               "breath_6", "breath_7", "breath_8", "breath_9"]
+# Записи, по которым считаем: 4 опыта с воздухом и 4 опыта с выдохом.
+# test1 — пробная запись; остальные записи в обработку не входят.
+airNames = ["air1", "air2", "air3", "air4"]
+breathNames = ["breath_0.1", "breath_0.2", "breath_1.1", "breath_1.2"]
 
 # ---------- Шаг 1 (п4.5). Условия опыта ----------
 # В conditions.txt два замера: в начале и в конце опытов. Берём среднее,
@@ -139,12 +138,12 @@ plt.savefig(plotsPath + "speed-of-sound.png", dpi=150)
 
 # ---------- Дополнительно: задержки по каждой записи ----------
 plt.figure(figsize=(9, 5))
-plt.plot(range(1, len(tauAir) + 1), tauAir, "o", markersize=9, label="воздух")
-plt.plot(range(1, len(tauBreath) + 1), tauBreath, "s", markersize=9, label="выдох")
+plt.plot(airNames, tauAir, "o", markersize=9, label="воздух")
+plt.plot(breathNames, tauBreath, "s", markersize=9, label="выдох")
 plt.axhline(np.mean(tauAir), color="C0", ls="--", label="среднее, воздух: %.3f мс" % np.mean(tauAir))
 plt.axhline(np.mean(tauBreath), color="C1", ls="--", label="среднее, выдох: %.3f мс" % np.mean(tauBreath))
 plt.axhline(L / np.interp(0.04, co2, speedRoom) * 1000, color="k", ls=":", label="расчёт для воздуха")
-plt.xlabel("Номер опыта")
+plt.xlabel("Запись")
 plt.ylabel("Задержка τ, мс")
 plt.title("Задержка звука между микрофонами")
 plt.grid()
@@ -154,7 +153,7 @@ plt.savefig(plotsPath + "delays.png", dpi=150)
 
 # ---------- Дополнительно: совмещение сигналов (пример для воздуха и выдоха) ----------
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-for ax, name in zip(axes, ["air2", "breath_6"]):
+for ax, name in zip(axes, ["air2", "breath_0.2"]):
     mic0 = s.removeBackground(np.loadtxt(dataPath + name + "_0.txt"))
     mic1 = s.removeBackground(np.loadtxt(dataPath + name + "_1.txt"))
     tau, N, err, start = s.findDelay(mic0, mic1)
@@ -174,7 +173,7 @@ plt.savefig(plotsPath + "signal-alignment.png", dpi=150)
 
 # ---------- Дополнительно: все записи ----------
 names = airNames + breathNames
-fig, axes = plt.subplots(5, 3, figsize=(16, 17))
+fig, axes = plt.subplots(3, 3, figsize=(16, 11))
 for ax, name in zip(axes.flat, names):
     mic0 = s.removeBackground(np.loadtxt(dataPath + name + "_0.txt"))
     mic1 = s.removeBackground(np.loadtxt(dataPath + name + "_1.txt"))
